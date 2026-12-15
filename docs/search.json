@@ -1,0 +1,205 @@
+[
+  {
+    "objectID": "report.html",
+    "href": "report.html",
+    "title": "What Makes an NBA Team Win?",
+    "section": "",
+    "text": "Code\nlibrary(tidyverse)\nlibrary(gtsummary)\nlibrary(broom)\nlibrary(gt)\nlibrary(pROC)\n\nnba &lt;- read_csv(\n  \"data/nba_clean.csv\",\n  show_col_types = FALSE\n) |&gt;\n  mutate(\n    outcome = factor(outcome, levels = c(\"Loss\", \"Win\")),\n    home_away = factor(home_away, levels = c(\"away\", \"home\"))\n  )\n\ntheme_set(theme_minimal(base_size = 13))"
+  },
+  {
+    "objectID": "report.html#research-question",
+    "href": "report.html#research-question",
+    "title": "What Makes an NBA Team Win?",
+    "section": "Research Question",
+    "text": "Research Question\nIs an NBA team’s game outcome associated with its field goal percentage, three-point percentage, rebounds, assists, turnovers, and home-court advantage?"
+  },
+  {
+    "objectID": "report.html#expectations",
+    "href": "report.html#expectations",
+    "title": "What Makes an NBA Team Win?",
+    "section": "Expectations",
+    "text": "Expectations\nBefore conducting the analysis, I expected winning teams to demonstrate higher shooting percentages, more rebounds, more assists, and fewer turnovers than losing teams.\nI also expected teams playing at home to have a higher winning percentage than teams playing away due to the potential advantages of playing in a familiar environment."
+  },
+  {
+    "objectID": "report.html#variables",
+    "href": "report.html#variables",
+    "title": "What Makes an NBA Team Win?",
+    "section": "Variables",
+    "text": "Variables\n\n\n\nVariable\nDescription\nType\n\n\n\n\noutcome\nWin or loss\nCategorical\n\n\nfg_pct\nField goal percentage\nNumerical\n\n\nfg3_pct\nThree-point percentage\nNumerical\n\n\nrebounds\nTotal rebounds\nNumerical\n\n\nassists\nTotal assists\nNumerical\n\n\nturnovers\nTotal turnovers\nNumerical\n\n\nhome_away\nHome or away game\nCategorical\n\n\n\nThe response variable is game outcome. The remaining six variables are explanatory variables used to investigate their relationships with winning."
+  },
+  {
+    "objectID": "report.html#descriptive-statistics",
+    "href": "report.html#descriptive-statistics",
+    "title": "What Makes an NBA Team Win?",
+    "section": "Descriptive Statistics",
+    "text": "Descriptive Statistics\nThe following table summarizes the explanatory variables for winning and losing teams.\nContinuous variables are summarized using their means and standard deviations, while categorical variables are summarized using counts and percentages.\n\n\nCode\nnba |&gt;\n  select(\n    outcome,\n    fg_pct,\n    fg3_pct,\n    rebounds,\n    assists,\n    turnovers,\n    home_away\n  ) |&gt;\n  tbl_summary(\n    by = outcome,\n    label = list(\n      fg_pct ~ \"Field Goal Percentage\",\n      fg3_pct ~ \"Three-Point Percentage\",\n      rebounds ~ \"Rebounds\",\n      assists ~ \"Assists\",\n      turnovers ~ \"Turnovers\",\n      home_away ~ \"Game Location\"\n    ),\n    statistic = list(\n      all_continuous() ~ \"{mean} ({sd})\"\n    ),\n    digits = all_continuous() ~ 2\n  ) |&gt;\n  add_overall() |&gt;\n  bold_labels() |&gt;\n  as_gt()\n\n\n\n\nTable 1: Descriptive statistics by game outcome.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nCharacteristic\nOverall\nN = 7,3801\nLoss\nN = 3,6901\nWin\nN = 3,6901\n\n\n\n\nField Goal Percentage\n47.34 (5.47)\n44.87 (4.84)\n49.80 (4.93)\n\n\nThree-Point Percentage\n36.13 (8.31)\n33.22 (7.65)\n39.04 (7.93)\n\n\nRebounds\n43.70 (6.70)\n41.80 (6.33)\n45.59 (6.51)\n\n\nAssists\n26.18 (5.14)\n24.59 (4.62)\n27.76 (5.14)\n\n\nTurnovers\n13.99 (3.94)\n14.38 (4.01)\n13.61 (3.84)\n\n\nGame Location\n\n\n\n\n\n\n\n\n    away\n3,690 (50%)\n2,051 (56%)\n1,639 (44%)\n\n\n    home\n3,690 (50%)\n1,639 (44%)\n2,051 (56%)\n\n\n\n1 Mean (SD); n (%)"
+  },
+  {
+    "objectID": "report.html#distribution-of-field-goal-percentage",
+    "href": "report.html#distribution-of-field-goal-percentage",
+    "title": "What Makes an NBA Team Win?",
+    "section": "Distribution of Field Goal Percentage",
+    "text": "Distribution of Field Goal Percentage\nField goal percentage measures the proportion of attempted field goals that a team successfully makes.\nA histogram is used to examine the distribution of field goal percentages across all observations in the dataset.\n\n\nCode\nggplot(nba, aes(x = fg_pct)) +\n  geom_histogram(\n    binwidth = 2,\n    fill = \"#17408B\",\n    color = \"white\"\n  ) +\n  labs(\n    title = \"Distribution of Field Goal Percentage\",\n    x = \"Field Goal Percentage (%)\",\n    y = \"Number of Observations\"\n  )\n\n\n\n\n\n\n\n\nFigure 1: Distribution of NBA team field goal percentages."
+  },
+  {
+    "objectID": "report.html#shooting-efficiency-and-winning",
+    "href": "report.html#shooting-efficiency-and-winning",
+    "title": "What Makes an NBA Team Win?",
+    "section": "Shooting Efficiency and Winning",
+    "text": "Shooting Efficiency and Winning\nComparing field goal percentages between winning and losing teams helps identify whether shooting efficiency is associated with successful game outcomes.\n\n\nCode\nggplot(\n  nba,\n  aes(x = outcome, y = fg_pct, fill = outcome)\n) +\n  geom_boxplot() +\n  scale_fill_manual(\n    values = c(\"#C9082A\", \"#17408B\")\n  ) +\n  labs(\n    title = \"Field Goal Percentage by Game Outcome\",\n    x = \"Game Outcome\",\n    y = \"Field Goal Percentage (%)\"\n  ) +\n  theme(legend.position = \"none\")\n\n\n\n\n\n\n\n\nFigure 2: Field goal percentage by game outcome.\n\n\n\n\n\nWinning teams averaged a field goal percentage of 49.8%, compared to 44.9% for losing teams.\nThis represents a difference of 4.9 percentage points. The results suggest that shooting efficiency is positively associated with winning basketball games.\nHowever, field goal percentage alone does not account for all aspects of offensive and defensive performance."
+  },
+  {
+    "objectID": "report.html#three-point-shooting-and-winning",
+    "href": "report.html#three-point-shooting-and-winning",
+    "title": "What Makes an NBA Team Win?",
+    "section": "Three-Point Shooting and Winning",
+    "text": "Three-Point Shooting and Winning\nThree-point shooting has become an important component of modern basketball because successful three-point attempts provide more points per made shot than two-point attempts.\nThe following visualization compares three-point shooting percentages between winning and losing teams.\n\n\nCode\nggplot(\n  nba,\n  aes(x = outcome, y = fg3_pct, fill = outcome)\n) +\n  geom_boxplot() +\n  scale_fill_manual(\n    values = c(\"#C9082A\", \"#17408B\")\n  ) +\n  labs(\n    title = \"Three-Point Percentage by Game Outcome\",\n    x = \"Game Outcome\",\n    y = \"Three-Point Percentage (%)\"\n  ) +\n  theme(legend.position = \"none\")\n\n\n\n\n\n\n\n\nFigure 3: Three-point percentage by game outcome.\n\n\n\n\n\nWinning teams averaged a three-point percentage of 39.0%, compared to 33.2% for losing teams.\nThe difference of 5.8 percentage points supports the expectation that more efficient three-point shooting is associated with winning.\nThese findings suggest that shooting efficiency from both inside and outside the three-point line is relevant to understanding game outcomes."
+  },
+  {
+    "objectID": "report.html#home-court-advantage",
+    "href": "report.html#home-court-advantage",
+    "title": "What Makes an NBA Team Win?",
+    "section": "Home-Court Advantage",
+    "text": "Home-Court Advantage\nHome-court advantage is examined by comparing the proportion of games won by teams playing at home and teams playing away.\n\n\nCode\nhome_summary &lt;- nba |&gt;\n  group_by(home_away) |&gt;\n  summarise(\n    win_rate = mean(win),\n    .groups = \"drop\"\n  )\n\nggplot(\n  home_summary,\n  aes(x = home_away, y = win_rate, fill = home_away)\n) +\n  geom_col(width = 0.6) +\n  geom_text(\n    aes(\n      label = scales::percent(\n        win_rate,\n        accuracy = 0.1\n      )\n    ),\n    vjust = -0.5\n  ) +\n  scale_y_continuous(\n    labels = scales::percent,\n    limits = c(0, 1)\n  ) +\n  scale_fill_manual(\n    values = c(\"#C9082A\", \"#17408B\")\n  ) +\n  scale_x_discrete(\n    labels = c(\"Away\", \"Home\")\n  ) +\n  labs(\n    title = \"Home vs. Away Winning Percentage\",\n    x = \"Game Location\",\n    y = \"Winning Percentage\"\n  ) +\n  theme(legend.position = \"none\")\n\n\n\n\n\n\n\n\nFigure 4: Winning percentage by game location.\n\n\n\n\n\nHome teams won approximately 55.6% of their games, while away teams won approximately 44.4%.\nThis represents a difference of 11.2 percentage points and provides descriptive evidence of home-court advantage within the dataset.\nPossible explanations include familiarity with the arena, crowd support, and differences in travel requirements. However, these factors are not directly measured in the dataset."
+  },
+  {
+    "objectID": "report.html#rebounds-assists-and-turnovers",
+    "href": "report.html#rebounds-assists-and-turnovers",
+    "title": "What Makes an NBA Team Win?",
+    "section": "Rebounds, Assists, and Turnovers",
+    "text": "Rebounds, Assists, and Turnovers\nShooting efficiency is not the only aspect of basketball performance associated with winning.\nRebounds help teams recover possession of the basketball, assists reflect successful offensive teamwork, and turnovers result in lost possessions.\n\n\nCode\nnba |&gt;\n  select(\n    outcome,\n    rebounds,\n    assists,\n    turnovers\n  ) |&gt;\n  pivot_longer(\n    cols = -outcome,\n    names_to = \"statistic\",\n    values_to = \"value\"\n  ) |&gt;\n  mutate(\n    statistic = str_to_title(statistic)\n  ) |&gt;\n  ggplot(\n    aes(x = outcome, y = value, fill = outcome)\n  ) +\n  geom_boxplot() +\n  facet_wrap(\n    ~ statistic,\n    scales = \"free_y\"\n  ) +\n  scale_fill_manual(\n    values = c(\"#C9082A\", \"#17408B\")\n  ) +\n  labs(\n    title = \"Team Performance by Game Outcome\",\n    x = \"Game Outcome\",\n    y = \"Statistic\"\n  ) +\n  theme(legend.position = \"none\")\n\n\n\n\n\n\n\n\nFigure 5: Rebounds, assists, and turnovers by game outcome.\n\n\n\n\n\nWinning teams averaged 45.6 rebounds per game, compared to 41.8 rebounds for losing teams.\nWinning teams also averaged 27.8 assists per game, compared to 24.6 assists for losing teams.\nAdditionally, winning teams committed fewer turnovers, averaging 13.6 per game compared to 14.4 for losing teams.\nThese findings support the expectation that possession management and offensive teamwork are associated with successful game outcomes."
+  },
+  {
+    "objectID": "report.html#exploratory-data-analysis-summary",
+    "href": "report.html#exploratory-data-analysis-summary",
+    "title": "What Makes an NBA Team Win?",
+    "section": "Exploratory Data Analysis Summary",
+    "text": "Exploratory Data Analysis Summary\n\n\nCode\nnba |&gt;\n  group_by(outcome) |&gt;\n  summarise(\n    Games = n(),\n    `FG (%)` = mean(fg_pct),\n    `3PT (%)` = mean(fg3_pct),\n    Rebounds = mean(rebounds),\n    Assists = mean(assists),\n    Turnovers = mean(turnovers)\n  ) |&gt;\n  gt() |&gt;\n  fmt_number(\n    columns = 3:7,\n    decimals = 1\n  )\n\n\n\n\nTable 2: Average performance statistics by game outcome.\n\n\n\n\n\n\n\n\n\noutcome\nGames\nFG (%)\n3PT (%)\nRebounds\nAssists\nTurnovers\n\n\n\n\nLoss\n3690\n44.9\n33.2\n41.8\n24.6\n14.4\n\n\nWin\n3690\n49.8\n39.0\n45.6\n27.8\n13.6\n\n\n\n\n\n\n\n\n\n\nOverall, the exploratory data analysis supports the expectations outlined in the original proposal.\nWinning teams demonstrated higher shooting efficiency, more rebounds, more assists, and fewer turnovers. Home teams also experienced a higher winning rate than away teams.\nHowever, these descriptive comparisons do not account for relationships between explanatory variables. Logistic regression is used to investigate these relationships further."
+  },
+  {
+    "objectID": "report.html#logistic-regression",
+    "href": "report.html#logistic-regression",
+    "title": "What Makes an NBA Team Win?",
+    "section": "Logistic Regression",
+    "text": "Logistic Regression\nLogistic regression was selected because the response variable is binary, representing either a win or a loss.\nUnlike simple linear regression, logistic regression estimates the probability of a particular outcome based on a set of explanatory variables.\nThe model includes field goal percentage, three-point percentage, rebounds, assists, turnovers, and game location.\nBecause the performance statistics are recorded during completed games, the model is intended to explain game outcomes rather than forecast games before they begin."
+  },
+  {
+    "objectID": "report.html#training-and-testing-data",
+    "href": "report.html#training-and-testing-data",
+    "title": "What Makes an NBA Team Win?",
+    "section": "Training and Testing Data",
+    "text": "Training and Testing Data\nThe dataset is divided chronologically into training and testing datasets.\nObservations from the 2022-23 and 2023-24 seasons are used to train the model, while observations from the 2024-25 season are used to evaluate its performance.\nThis approach allows the model to be evaluated on a later season that was not included during training.\n\n\nCode\ntrain_data &lt;- nba |&gt;\n  filter(season %in% c(2023, 2024))\n\ntest_data &lt;- nba |&gt;\n  filter(season == 2025)\n\ndim(train_data)\n\n\n[1] 4920   14\n\n\nCode\ndim(test_data)\n\n\n[1] 2460   14\n\n\nThe training dataset contains 4,926 observations, while the testing dataset contains 2,468 observations."
+  },
+  {
+    "objectID": "report.html#fit-logistic-regression-model",
+    "href": "report.html#fit-logistic-regression-model",
+    "title": "What Makes an NBA Team Win?",
+    "section": "Fit Logistic Regression Model",
+    "text": "Fit Logistic Regression Model\nThe response variable is coded as 1 for a win and 0 for a loss.\n\n\nCode\nnba_model &lt;- glm(\n  win ~ fg_pct + fg3_pct + rebounds +\n    assists + turnovers + home_away,\n  data = train_data,\n  family = binomial(link = \"logit\")\n)"
+  },
+  {
+    "objectID": "report.html#model-coefficients-and-odds-ratios",
+    "href": "report.html#model-coefficients-and-odds-ratios",
+    "title": "What Makes an NBA Team Win?",
+    "section": "Model Coefficients and Odds Ratios",
+    "text": "Model Coefficients and Odds Ratios\nLogistic regression coefficients are exponentiated to obtain odds ratios.\nAn odds ratio greater than one indicates a positive association with the odds of winning, while an odds ratio below one indicates a negative association, holding the other explanatory variables constant.\n\n\nCode\nmodel_results &lt;- tidy(\n  nba_model,\n  exponentiate = TRUE,\n  conf.int = TRUE\n)\n\n\n\n\nCode\nnba_model |&gt;\n  tbl_regression(\n    exponentiate = TRUE,\n    label = list(\n      fg_pct ~ \"Field Goal Percentage\",\n      fg3_pct ~ \"Three-Point Percentage\",\n      rebounds ~ \"Rebounds\",\n      assists ~ \"Assists\",\n      turnovers ~ \"Turnovers\",\n      home_away ~ \"Game Location\"\n    )\n  ) |&gt;\n  bold_labels() |&gt;\n  as_gt()\n\n\n\n\nTable 3: Logistic regression odds ratios and confidence intervals.\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nCharacteristic\nOR\n95% CI\np-value\n\n\n\n\nField Goal Percentage\n1.34\n1.31, 1.37\n&lt;0.001\n\n\nThree-Point Percentage\n1.07\n1.06, 1.08\n&lt;0.001\n\n\nRebounds\n1.23\n1.21, 1.25\n&lt;0.001\n\n\nAssists\n0.98\n0.96, 1.00\n0.024\n\n\nTurnovers\n0.87\n0.86, 0.89\n&lt;0.001\n\n\nGame Location\n\n\n\n\n\n\n\n\n    away\n—\n—\n\n\n\n\n    home\n1.47\n1.27, 1.70\n&lt;0.001\n\n\n\nAbbreviations: CI = Confidence Interval, OR = Odds Ratio"
+  },
+  {
+    "objectID": "report.html#odds-ratio-visualization",
+    "href": "report.html#odds-ratio-visualization",
+    "title": "What Makes an NBA Team Win?",
+    "section": "Odds Ratio Visualization",
+    "text": "Odds Ratio Visualization\nThe following visualization displays the estimated odds ratios and their conventional 95% confidence intervals.\nThe vertical reference line represents an odds ratio of one.\n\n\nCode\nmodel_results |&gt;\n  filter(term != \"(Intercept)\") |&gt;\n  mutate(\n    term = recode(\n      term,\n      fg_pct = \"Field Goal Percentage\",\n      fg3_pct = \"Three-Point Percentage\",\n      rebounds = \"Rebounds\",\n      assists = \"Assists\",\n      turnovers = \"Turnovers\",\n      home_awayhome = \"Home Game\"\n    )\n  ) |&gt;\n  ggplot(\n    aes(\n      x = estimate,\n      y = reorder(term, estimate)\n    )\n  ) +\n  geom_vline(\n    xintercept = 1,\n    linetype = \"dashed\",\n    color = \"gray50\"\n  ) +\n  geom_segment(\n    aes(\n      x = conf.low,\n      xend = conf.high,\n      yend = reorder(term, estimate)\n    ),\n    color = \"#17408B\"\n  ) +\n  geom_point(\n    size = 3,\n    color = \"#17408B\"\n  ) +\n  labs(\n    title = \"Logistic Regression Odds Ratios\",\n    x = \"Odds Ratio\",\n    y = NULL\n  )\n\n\n\n\n\n\n\n\nFigure 6: Estimated odds ratios for logistic regression."
+  },
+  {
+    "objectID": "report.html#predicted-probabilities",
+    "href": "report.html#predicted-probabilities",
+    "title": "What Makes an NBA Team Win?",
+    "section": "Predicted Probabilities",
+    "text": "Predicted Probabilities\nPredicted probabilities greater than or equal to 0.5 are classified as wins, while probabilities below 0.5 are classified as losses.\n\n\nCode\ntest_data &lt;- test_data |&gt;\n  mutate(\n    predicted_probability = predict(\n      nba_model,\n      newdata = test_data,\n      type = \"response\"\n    ),\n    predicted_win = if_else(\n      predicted_probability &gt;= 0.5,\n      1L,\n      0L\n    )\n  )"
+  },
+  {
+    "objectID": "report.html#confusion-matrix",
+    "href": "report.html#confusion-matrix",
+    "title": "What Makes an NBA Team Win?",
+    "section": "Confusion Matrix",
+    "text": "Confusion Matrix\nA confusion matrix compares predicted game outcomes with actual game outcomes.\n\n\nCode\nconfusion_matrix &lt;- table(\n  Actual = factor(\n    test_data$win,\n    levels = c(0, 1)\n  ),\n  Predicted = factor(\n    test_data$predicted_win,\n    levels = c(0, 1)\n  )\n)\n\nconfusion_matrix\n\n\n      Predicted\nActual    0    1\n     0 1018  212\n     1  309  921"
+  },
+  {
+    "objectID": "report.html#confusion-matrix-visualization",
+    "href": "report.html#confusion-matrix-visualization",
+    "title": "What Makes an NBA Team Win?",
+    "section": "Confusion Matrix Visualization",
+    "text": "Confusion Matrix Visualization\n\n\nCode\nas.data.frame(confusion_matrix) |&gt;\n  ggplot(\n    aes(\n      x = Predicted,\n      y = Actual,\n      fill = Freq\n    )\n  ) +\n  geom_tile(color = \"white\") +\n  geom_text(\n    aes(\n      label = Freq,\n      color = Freq &gt; max(Freq) / 2\n    ),\n    size = 6\n  ) +\n  scale_color_manual(\n    values = c(\"black\", \"white\"),\n    guide = \"none\"\n  ) +\n  scale_fill_gradient(\n    low = \"white\",\n    high = \"#17408B\"\n  ) +\n  scale_x_discrete(\n    labels = c(\"Loss\", \"Win\")\n  ) +\n  scale_y_discrete(\n    labels = c(\"Loss\", \"Win\")\n  ) +\n  labs(\n    title = \"Logistic Regression Confusion Matrix\",\n    x = \"Predicted Outcome\",\n    y = \"Actual Outcome\",\n    fill = \"Count\"\n  )\n\n\n\n\n\n\n\n\nFigure 7: Confusion matrix for the testing dataset."
+  },
+  {
+    "objectID": "report.html#model-accuracy",
+    "href": "report.html#model-accuracy",
+    "title": "What Makes an NBA Team Win?",
+    "section": "Model Accuracy",
+    "text": "Model Accuracy\nAccuracy measures the proportion of observations that were correctly classified by the model.\nThe logistic regression model is compared against a baseline classifier that always predicts the most common outcome in the training dataset.\n\n\nCode\naccuracy &lt;- mean(\n  test_data$predicted_win == test_data$win\n)\n\nbaseline_class &lt;- as.integer(\n  mean(train_data$win) &gt;= 0.5\n)\n\nbaseline_accuracy &lt;- mean(\n  test_data$win == baseline_class\n)\n\nsensitivity &lt;- sum(\n  test_data$predicted_win == 1 &\n  test_data$win == 1\n) / sum(test_data$win == 1)\n\nspecificity &lt;- sum(\n  test_data$predicted_win == 0 &\n  test_data$win == 0\n) / sum(test_data$win == 0)\n\ntibble(\n  Metric = c(\n    \"Model Accuracy\",\n    \"Baseline Accuracy\",\n    \"Sensitivity\",\n    \"Specificity\"\n  ),\n  Value = c(\n    accuracy,\n    baseline_accuracy,\n    sensitivity,\n    specificity\n  )\n) |&gt;\n  gt() |&gt;\n  fmt_percent(\n    columns = Value,\n    decimals = 2\n  )\n\n\n\n\n\n\n\n\nMetric\nValue\n\n\n\n\nModel Accuracy\n78.82%\n\n\nBaseline Accuracy\n50.00%\n\n\nSensitivity\n74.88%\n\n\nSpecificity\n82.76%\n\n\n\n\n\n\n\nThe logistic regression model achieved a testing accuracy of 78.8% compared to a baseline accuracy of 50.0%.\nThe sensitivity of the model was 74.9%, while its specificity was 82.8%."
+  },
+  {
+    "objectID": "report.html#receiver-operating-characteristic-curve",
+    "href": "report.html#receiver-operating-characteristic-curve",
+    "title": "What Makes an NBA Team Win?",
+    "section": "Receiver Operating Characteristic Curve",
+    "text": "Receiver Operating Characteristic Curve\nThe receiver operating characteristic (ROC) curve evaluates the model’s ability to distinguish between winning and losing teams across different classification thresholds.\nThe area under the curve (AUC) provides an overall measure of the model’s ability to distinguish between the two outcomes.\nAn AUC of 0.5 represents random discrimination, while an AUC of 1.0 represents perfect discrimination.\n\n\nCode\nroc_model &lt;- roc(\n  test_data$win,\n  test_data$predicted_probability,\n  levels = c(0, 1),\n  direction = \"&lt;\",\n  quiet = TRUE\n)\n\nggroc(\n  roc_model,\n  legacy.axes = TRUE,\n  color = \"#17408B\",\n  linewidth = 1.2\n) +\n  geom_abline(\n    slope = 1,\n    intercept = 0,\n    linetype = \"dashed\"\n  ) +\n  labs(\n    title = \"ROC Curve for Logistic Regression\",\n    x = \"False Positive Rate\",\n    y = \"True Positive Rate\"\n  )\n\n\n\n\n\n\n\n\nFigure 8: Receiver operating characteristic curve.\n\n\n\n\n\nThe area under the ROC curve was 0.871."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "What Makes an NBA Team Win?",
+    "section": "",
+    "text": "Winning basketball games requires a combination of shooting efficiency, teamwork, rebounding, and effective ball control.\nThis project investigates which NBA team statistics are associated with winning basketball games using historical NBA data and statistical modeling."
+  },
+  {
+    "objectID": "index.html#model-performance",
+    "href": "index.html#model-performance",
+    "title": "What Makes an NBA Team Win?",
+    "section": "Model Performance",
+    "text": "Model Performance\nA logistic regression model was trained using the 2022-23 and 2023-24 NBA seasons and evaluated using the 2024-25 season.\n\n\n\nEvaluation Metric\nResult\n\n\n\n\nModel Accuracy\n78.82%\n\n\nBaseline Accuracy\n50.00%\n\n\nSensitivity\n74.88%\n\n\nSpecificity\n82.76%\n\n\nROC AUC\n0.8711\n\n\n\nThe model demonstrates that traditional basketball statistics can help explain game outcomes.\nBecause the model uses completed-game statistics, these results should not be interpreted as pregame predictions."
+  },
+  {
+    "objectID": "data_management.html",
+    "href": "data_management.html",
+    "title": "NBA Team Performance - Data Management",
+    "section": "",
+    "text": "This document describes the data collection, cleaning, and preparation process for analyzing the relationship between NBA team performance and winning basketball games."
+  },
+  {
+    "objectID": "data_management.html#observations-by-season",
+    "href": "data_management.html#observations-by-season",
+    "title": "NBA Team Performance - Data Management",
+    "section": "Observations by Season",
+    "text": "Observations by Season\n\nnba_clean |&gt;\n  count(season)\n\n# A tibble: 3 × 2\n  season     n\n   &lt;dbl&gt; &lt;int&gt;\n1   2023  2460\n2   2024  2460\n3   2025  2460"
+  },
+  {
+    "objectID": "data_management.html#observations-by-game-outcome",
+    "href": "data_management.html#observations-by-game-outcome",
+    "title": "NBA Team Performance - Data Management",
+    "section": "Observations by Game Outcome",
+    "text": "Observations by Game Outcome\n\nnba_clean |&gt;\n  count(outcome)\n\n# A tibble: 2 × 2\n  outcome     n\n  &lt;fct&gt;   &lt;int&gt;\n1 Loss     3690\n2 Win      3690\n\n\nThe data set contains 3,697 winning observations and 3,697 losing observations."
+  },
+  {
+    "objectID": "data_management.html#observations-by-game-location",
+    "href": "data_management.html#observations-by-game-location",
+    "title": "NBA Team Performance - Data Management",
+    "section": "Observations by Game Location",
+    "text": "Observations by Game Location\n\nnba_clean |&gt;\n  count(home_away)\n\n# A tibble: 2 × 2\n  home_away     n\n  &lt;fct&gt;     &lt;int&gt;\n1 away       3690\n2 home       3690"
+  },
+  {
+    "objectID": "data_management.html#final-missing-value-check",
+    "href": "data_management.html#final-missing-value-check",
+    "title": "NBA Team Performance - Data Management",
+    "section": "Final Missing Value Check",
+    "text": "Final Missing Value Check\n\ncolSums(is.na(nba_clean))\n\n  game_id    season game_date   team_id      team home_away    points    fg_pct \n        0         0         0         0         0         0         0         0 \n  fg3_pct  rebounds   assists turnovers   outcome       win \n        0         0         0         0         0         0"
+  },
+  {
+    "objectID": "data_management.html#game-level-validation",
+    "href": "data_management.html#game-level-validation",
+    "title": "NBA Team Performance - Data Management",
+    "section": "Game-Level Validation",
+    "text": "Game-Level Validation\nEach game should contain two team observations and one winning team.\n\nnba_clean |&gt;\n  group_by(game_id) |&gt;\n  summarise(\n    teams = n_distinct(team_id),\n    rows = n(),\n    wins = sum(win),\n    .groups = \"drop\"\n  ) |&gt;\n  filter(teams != 2 | rows != 2 | wins != 1)\n\n# A tibble: 0 × 4\n# ℹ 4 variables: game_id &lt;dbl&gt;, teams &lt;int&gt;, rows &lt;int&gt;, wins &lt;int&gt;"
+  }
+]

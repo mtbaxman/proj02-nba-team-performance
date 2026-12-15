@@ -1,0 +1,259 @@
+---
+title: "NBA Team Performance - Data Management"
+author: "Matthew Baxman"
+format:
+  html:
+    echo: true
+    toc: true
+  pdf:
+    echo: true
+execute:
+  warning: false
+  message: false
+---
+
+# Introduction
+
+This document describes the data collection, cleaning, and preparation process for analyzing the relationship between NBA team performance and winning basketball games.
+
+# Data Collection
+
+The dataset was obtained using the hoopR package in R, which provides access to historical basketball statistics.
+
+The data cover three NBA seasons, from 2022-23 through 2024-25. Each observation represents one team's performance in an individual game.
+
+The original data were downloaded using the following code.
+
+```{r}
+#| eval: false
+
+library(hoopR)
+library(tidyverse)
+
+nba_raw <- load_nba_team_box(seasons = 2023:2025)
+
+dir.create("data", showWarnings = FALSE)
+
+write_csv(nba_raw, "data/nba_team_games.csv")
+```
+
+# Import Data
+
+The downloaded data set is imported from a locally stored CSV file.
+
+```{r}
+library(tidyverse)
+
+nba_raw <- read_csv(
+  "data/nba_team_games.csv",
+  show_col_types = FALSE
+)
+
+glimpse(nba_raw)
+```
+
+# Initial Data Exploration
+
+The original dataset contains 7,930 observations and 86 variables.
+
+The dimensions and distribution of observations are examined before cleaning the data.
+
+```{r}
+dim(nba_raw)
+
+nba_raw |>
+  count(season, season_type)
+
+nba_raw |>
+  count(team_home_away)
+```
+
+# Data Wrangling
+
+Only games classified as regular-season games are retained for this analysis.
+
+Variables relevant to the research question are selected, and column names are simplified for readability.
+
+The game outcome is represented as both a categorical variable and a binary numerical variable for logistic regression.
+
+```{r}
+nba_selected <- nba_raw |>
+  filter(season_type == 2) |>
+  filter(
+    !str_detect(team_display_name, "^Team |All-Stars")
+  ) |>
+  filter(
+    !game_date %in% as.Date(
+      c("2023-12-09", "2024-12-17")
+    )
+  ) |>
+  select(
+    game_id,
+    season,
+    game_date,
+    team_id,
+    team_display_name,
+    team_home_away,
+    team_winner,
+    team_score,
+    field_goal_pct,
+    three_point_field_goal_pct,
+    total_rebounds,
+    assists,
+    total_turnovers
+  ) |>
+  rename(
+    team = team_display_name,
+    home_away = team_home_away,
+    points = team_score,
+    fg_pct = field_goal_pct,
+    fg3_pct = three_point_field_goal_pct,
+    rebounds = total_rebounds,
+    turnovers = total_turnovers
+  ) |>
+  mutate(
+    outcome = factor(
+      if_else(team_winner, "Win", "Loss"),
+      levels = c("Loss", "Win")
+    ),
+    home_away = factor(
+      home_away,
+      levels = c("away", "home")
+    ),
+    win = as.integer(team_winner)
+  ) |>
+  select(-team_winner)
+```
+
+During data validation, I discovered that filtering by season type alone did not completely exclude games outside the official NBA regular season.
+
+The data set included All-Star games and the 2023 and 2024 NBA Cup championship games. These games were excluded because they did not count towards official regular-season standings.
+
+This additional cleaning step ensures that the analysis focuses on the 30 NBA franchises and their official regular-season performace.
+
+# Missing Values
+
+The selected variables are examined for missing values before incomplete observations are removed.
+
+```{r}
+colSums(is.na(nba_selected))
+```
+
+# Duplicate Observations
+
+Game and team identifiers are examined to identify potentially duplicated team-game observations.
+
+```{r}
+nba_selected |>
+  count(game_id, team_id) |>
+  filter(n > 1)
+```
+
+# Final Cleaned Data Set
+
+Identical rows and incomplete observations are removed. The remaining observations are arranged chronologically by game date and game identifier.
+
+```{r}
+nba_clean <- nba_selected |>
+  distinct() |>
+  drop_na() |>
+  arrange(game_date, game_id)
+
+dim(nba_clean)
+
+glimpse(nba_clean)
+```
+
+# Data Validation
+
+The cleaned data set contains 7,394 observations and 14 variables, with no remaining missing values.
+
+## Observations by Season
+
+```{r}
+nba_clean |>
+  count(season)
+```
+
+## Observations by Game Outcome
+
+```{r}
+nba_clean |>
+  count(outcome)
+```
+
+The data set contains 3,697 winning observations and 3,697 losing observations.
+
+## Observations by Game Location
+
+```{r}
+nba_clean |>
+  count(home_away)
+```
+
+## Final Missing Value Check
+
+```{r}
+colSums(is.na(nba_clean))
+```
+
+## Game-Level Validation
+
+Each game should contain two team observations and one winning team.
+
+```{r}
+nba_clean |>
+  group_by(game_id) |>
+  summarise(
+    teams = n_distinct(team_id),
+    rows = n(),
+    wins = sum(win),
+    .groups = "drop"
+  ) |>
+  filter(teams != 2 | rows != 2 | wins != 1)
+```
+
+# Data Dictionary
+
+| Variable  | Description              | Type        |
+|-----------|--------------------------|-------------|
+| game_id   | Unique game identifier   | Identifier  |
+| season    | NBA season ending year   | Numerical   |
+| game_date | Date of the game         | Date        |
+| team_id   | Unique team identifier   | Identifier  |
+| team      | NBA team name            | Categorical |
+| home_away | Home or away designation | Categorical |
+| points    | Total points scored      | Numerical   |
+| fg_pct    | Field goal percentage    | Numerical   |
+| fg3_pct   | Three-point percentage   | Numerical   |
+| rebounds  | Total rebounds           | Numerical   |
+| assists   | Total assists            | Numerical   |
+| turnovers | Total turnovers          | Numerical   |
+| outcome   | Win or loss              | Categorical |
+| win       | Win = 1, Loss = 0        | Binary      |
+
+# Export Cleaned Data
+
+The cleaned data set is exported as a CSV file for use in the research report.
+
+```{r}
+write_csv(
+  nba_clean,
+  "data/nba_clean.csv"
+)
+```
+
+# Data Management Summary
+
+The original data set contained 7,930 observations and 86 variables. After filtering and cleaning, the final data set contains 7,394 observations and 14 variables.
+
+A total of 536 observations were excluded during the preparation process.
+
+The cleaned data set contains no remaining missing values and is ready for exploratory data analysis and statistical modeling.
+
+The original and cleaned data sets are stored locally in the data directory, which is excluded from GitHub version control.
+
+# Data Source
+
+- [hoopR Documentation](https://hoopr.sportsdataverse.org/)
+- [SportsDataverse](https://sportsdataverse.org/)

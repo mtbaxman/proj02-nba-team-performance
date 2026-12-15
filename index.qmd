@@ -1,0 +1,78 @@
+---
+title: "What Makes an NBA Team Win?"
+subtitle: "Analyzing the Relationship Between Team Performance and Winning"
+author: "Matthew Baxman"
+toc: false
+---
+
+# Introduction
+
+Winning basketball games requires a combination of shooting efficiency, teamwork, rebounding, and effective ball control.
+
+This project investigates which NBA team statistics are associated with winning basketball games using historical NBA data and statistical modeling.
+
+# Research Question
+
+Is an NBA team's game outcome associated with its field goal percentage, three-point percentage, rebounds, assists, turnovers, and home-court advantage?
+
+# Dataset Overview
+
+- 7,394 team-game observations
+- 14 cleaned variables
+- Three NBA seasons (2022-23 through 2024-25)
+- Zero remaining missing values
+- Data collected using the hoopR package in R
+
+# Project Objectives
+
+- Explore historical NBA team performance.
+- Compare winning and losing teams.
+- Investigate home-court advantage.
+- Develop a logistic regression model.
+- Evaluate model performance.
+- Provide data-driven recommendations.
+
+# Key Findings
+
+| Statistic              | Winning Teams | Losing Teams |
+|------------------------|--------------:|-------------:|
+| Field Goal Percentage  |         49.8% |        44.9% |
+| Three-Point Percentage |         39.0% |        33.2% |
+| Rebounds               |          45.6 |         41.8 |
+| Assists                |          27.8 |         24.6 |
+| Turnovers              |          13.6 |         14.4 |
+
+Home teams won approximately 55.6% of their games, compared to 44.4% for away teams.
+
+## Model Performance
+
+A logistic regression model was trained using the 2022-23 and 2023-24 NBA seasons and evaluated using the 2024-25 season.
+
+| Evaluation Metric | Result |
+|-------------------|--------|
+| Model Accuracy | 78.82% |
+| Baseline Accuracy | 50.00% |
+| Sensitivity | 74.88% |
+| Specificity | 82.76% |
+| ROC AUC | 0.8711 |
+
+The model demonstrates that traditional basketball statistics can help explain game outcomes.
+
+Because the model uses completed-game statistics, these results should not be interpreted as pregame predictions.
+
+# Explore the Project
+
+- [Research Report](report.qmd)
+- [Data Management](data_management.qmd)
+
+------------------------------------------------------------------------
+
+# About This Project
+
+**Matthew Baxman**
+
+DATA 385 - Project 02
+
+California State University, Chico
+
+Fall 2026

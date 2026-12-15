@@ -1,3 +1,93 @@
+# NBA Team Performance Analysis
+
+**Author:** Matthew Baxman  
+**Course:** DATA 385 - Data Science  
+**Institution:** California State University, Chico  
+**Semester:** Fall 2026
+
+## Project Overview
+
+This project investigates which traditional basketball statistics are associated with winning NBA games using data from the 2022-23, 2023-24, and 2024-25 regular seasons.
+
+## Research Question
+
+How are shooting efficiency, rebounds, assists, turnovers, and home-court advantage associated with an NBA team's likelihood of winning?
+
+## Dataset
+
+The data was obtained using the hoopR package in R, which provides access to NBA team box scores sourced from ESPN.
+
+The final cleaned dataset contains:
+
+- 7,380 team-game observations
+- 3,690 individual NBA games
+- 30 NBA franchises
+- 14 variables
+- Three regular seasons
+
+All-Star games and NBA Cup championship games were excluded.
+
+## Methodology
+
+- Data collection and cleaning
+- Exploratory data analysis
+- Descriptive statistics and visualizations
+- Logistic regression
+- Chronological training and testing split
+- Confusion matrix and ROC analysis
+
+## Key Findings
+
+| Evaluation Metric | Result |
+|---|---:|
+| Model Accuracy | 78.82% |
+| Baseline Accuracy | 50.00% |
+| Sensitivity | 74.88% |
+| Specificity | 82.76% |
+| ROC AUC | 0.8711 |
+
+Shooting efficiency, rebounding, fewer turnovers, and home-court advantage were positively associated with winning.
+
+The model uses completed-game statistics and should not be interpreted as a pregame prediction model.
+
+## Project Deliverables
+
+- [Project Website](https://mtbaxman.github.io/proj02-nba-team-performance/)
+- [Research Report Source](report.qmd)
+- [Research Report PDF](docs/report.pdf)
+- [Data Management](data_management.qmd)
+
+## Reproducibility
+
+The project was developed using R and Quarto.
+
+Required R packages include tidyverse, hoopR, gtsummary, broom, gt, and pROC.
+
+Raw and cleaned datasets are stored locally in the data directory and excluded from version control.
+
+The data collection and preparation process is documented in data_management.qmd.
+
+To reproduce the analysis:
+
+1. Install the required R packages.
+2. Download the NBA team box score data using hoopR.
+3. Run data_management.qmd to generate the cleaned dataset.
+4. Render report.qmd to reproduce the analysis.
+5. Render the Quarto website.
+
+## Data Sources
+
+- [hoopR](https://hoopr.sportsdataverse.org/)
+- [SportsDataverse NBA Data](https://github.com/sportsdataverse/hoopR-nba-data)
+
+## AI Disclosure
+
+ChatGPT was used to assist with project organization, troubleshooting, and interpretation. Numerical results were generated using R.
+
+---
+
+## Original Project Proposal
+
 # Project 02 Proposal: <your project title>
 
 **Team members:** Matthew Baxman

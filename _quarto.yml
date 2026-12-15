@@ -1,0 +1,33 @@
+project:
+  type: website
+  output-dir: docs
+
+website:
+  title: "NBA Team Performance"
+  navbar:
+    background: "#17408B"
+    foreground: white
+    left:
+      - href: index.qmd
+        text: Home
+      - href: report.qmd
+        text: Research Report
+      - href: data_management.qmd
+        text: Data Management
+    right:
+      - icon: github
+        href: https://github.com/mtbaxman/proj02-nba-team-performance
+
+  page-footer:
+    left: "Matthew Baxman | DATA 385 | Chico State"
+    right: "Fall 2026"
+
+format:
+  html:
+    theme: cosmo
+    css: styles.css
+    toc: false
+
+execute:
+  warning: false
+  message: false

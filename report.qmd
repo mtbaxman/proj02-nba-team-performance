@@ -1,0 +1,806 @@
+---
+title: "What Makes an NBA Team Win?"
+subtitle: "Analyzing NBA Team Performance Using Logistic Regression"
+author: "Matthew Baxman"
+date: "December 15, 2026"
+format:
+  html:
+    echo: true
+    toc: false
+    code-fold: true
+  pdf:
+    echo: false
+    geometry: margin=1in
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+library(tidyverse)
+library(gtsummary)
+library(broom)
+library(gt)
+library(pROC)
+
+nba <- read_csv(
+  "data/nba_clean.csv",
+  show_col_types = FALSE
+) |>
+  mutate(
+    outcome = factor(outcome, levels = c("Loss", "Win")),
+    home_away = factor(home_away, levels = c("away", "home"))
+  )
+
+theme_set(theme_minimal(base_size = 13))
+```
+
+# Introduction
+
+Basketball is a competitive sport that requires a combination of shooting efficiency, teamwork, rebounding, and effective ball control. While the ultimate goal of every NBA team is to win games, there are many different aspects of team performance that may contribute to a successful outcome.
+
+As basketball analytics continues to grow, statistical analysis has become an increasingly valuable tool for evaluating players, teams, and coaching strategies. Understanding which team statistics are associated with winning can help coaches and analysts identify areas of improvement and make more informed decisions.
+
+The purpose of this project is to investigate the relationship between traditional NBA team statistics and game outcomes using exploratory data analysis and logistic regression.
+
+## Research Question
+
+Is an NBA team's game outcome associated with its field goal percentage, three-point percentage, rebounds, assists, turnovers, and home-court advantage?
+
+## Expectations
+
+Before conducting the analysis, I expected winning teams to demonstrate higher shooting percentages, more rebounds, more assists, and fewer turnovers than losing teams.
+
+I also expected teams playing at home to have a higher winning percentage than teams playing away due to the potential advantages of playing in a familiar environment.
+
+# Data Source
+
+The dataset was obtained using the hoopR package in R, which provides access to historical basketball statistics through SportsDataverse.
+
+The original proposal identified the official NBA statistics website as a potential data source. During the implementation of this project, hoopR was selected as an alternative method of obtaining historical team-level box score data.
+
+The original dataset contained 7,930 observations and 86 variables covering the 2022-23, 2023-24, and 2024-25 NBA seasons.
+
+Each observation represents one team's performance in an individual basketball game. Therefore, a typical game contributes two observations to the dataset, one for each participating team.
+
+# Data Preparation
+
+The original dataset contained information that was not necessary for answering the research question.
+
+The data preparation process involved:
+
+- Retaining games classified as regular-season games.
+- Selecting variables relevant to the research question.
+- Renaming variables for readability.
+- Checking for duplicate observations.
+- Removing incomplete observations.
+- Creating a binary response variable for logistic regression.
+- Arranging observations chronologically.
+
+The final cleaned dataset contains 7,394 observations and 14 variables, with no remaining missing values.
+
+Of these observations, 3,697 represent winning teams and 3,697 represent losing teams.
+
+Additional details about the cleaning process are provided in the accompanying data management document.
+
+## Variables
+
+| Variable | Description | Type |
+|---|---|---|
+| outcome | Win or loss | Categorical |
+| fg_pct | Field goal percentage | Numerical |
+| fg3_pct | Three-point percentage | Numerical |
+| rebounds | Total rebounds | Numerical |
+| assists | Total assists | Numerical |
+| turnovers | Total turnovers | Numerical |
+| home_away | Home or away game | Categorical |
+
+The response variable is game outcome. The remaining six variables are explanatory variables used to investigate their relationships with winning.
+
+# Methods
+
+This project uses descriptive statistics, data visualization, and logistic regression to investigate NBA team performance.
+
+Descriptive statistics are used to compare the average performance of winning and losing teams. Histograms, boxplots, and bar charts are used to visualize distributions and relationships between variables.
+
+Logistic regression was selected because the response variable is binary, representing either a win or a loss.
+
+The model is evaluated using a chronological training and testing split, a confusion matrix, classification accuracy, and a receiver operating characteristic curve.
+
+# Exploratory Data Analysis
+
+## Descriptive Statistics
+
+The following table summarizes the explanatory variables for winning and losing teams.
+
+Continuous variables are summarized using their means and standard deviations, while categorical variables are summarized using counts and percentages.
+
+```{r}
+#| label: tbl-descriptive
+#| tbl-cap: "Descriptive statistics by game outcome."
+
+nba |>
+  select(
+    outcome,
+    fg_pct,
+    fg3_pct,
+    rebounds,
+    assists,
+    turnovers,
+    home_away
+  ) |>
+  tbl_summary(
+    by = outcome,
+    label = list(
+      fg_pct ~ "Field Goal Percentage",
+      fg3_pct ~ "Three-Point Percentage",
+      rebounds ~ "Rebounds",
+      assists ~ "Assists",
+      turnovers ~ "Turnovers",
+      home_away ~ "Game Location"
+    ),
+    statistic = list(
+      all_continuous() ~ "{mean} ({sd})"
+    ),
+    digits = all_continuous() ~ 2
+  ) |>
+  add_overall() |>
+  bold_labels() |>
+  as_gt()
+```
+
+## Distribution of Field Goal Percentage
+
+Field goal percentage measures the proportion of attempted field goals that a team successfully makes.
+
+A histogram is used to examine the distribution of field goal percentages across all observations in the dataset.
+
+```{r}
+#| label: fig-fg-distribution
+#| fig-cap: "Distribution of NBA team field goal percentages."
+#| fig-width: 7
+#| fig-height: 4
+
+ggplot(nba, aes(x = fg_pct)) +
+  geom_histogram(
+    binwidth = 2,
+    fill = "#17408B",
+    color = "white"
+  ) +
+  labs(
+    title = "Distribution of Field Goal Percentage",
+    x = "Field Goal Percentage (%)",
+    y = "Number of Observations"
+  )
+```
+
+## Shooting Efficiency and Winning
+
+Comparing field goal percentages between winning and losing teams helps identify whether shooting efficiency is associated with successful game outcomes.
+
+```{r}
+#| label: fig-fg-outcome
+#| fig-cap: "Field goal percentage by game outcome."
+#| fig-width: 7
+#| fig-height: 4
+
+ggplot(
+  nba,
+  aes(x = outcome, y = fg_pct, fill = outcome)
+) +
+  geom_boxplot() +
+  scale_fill_manual(
+    values = c("#C9082A", "#17408B")
+  ) +
+  labs(
+    title = "Field Goal Percentage by Game Outcome",
+    x = "Game Outcome",
+    y = "Field Goal Percentage (%)"
+  ) +
+  theme(legend.position = "none")
+```
+
+Winning teams averaged a field goal percentage of 49.8%, compared to 44.9% for losing teams.
+
+This represents a difference of 4.9 percentage points. The results suggest that shooting efficiency is positively associated with winning basketball games.
+
+However, field goal percentage alone does not account for all aspects of offensive and defensive performance.
+
+## Three-Point Shooting and Winning
+
+Three-point shooting has become an important component of modern basketball because successful three-point attempts provide more points per made shot than two-point attempts.
+
+The following visualization compares three-point shooting percentages between winning and losing teams.
+
+```{r}
+#| label: fig-three-point
+#| fig-cap: "Three-point percentage by game outcome."
+#| fig-width: 7
+#| fig-height: 4
+
+ggplot(
+  nba,
+  aes(x = outcome, y = fg3_pct, fill = outcome)
+) +
+  geom_boxplot() +
+  scale_fill_manual(
+    values = c("#C9082A", "#17408B")
+  ) +
+  labs(
+    title = "Three-Point Percentage by Game Outcome",
+    x = "Game Outcome",
+    y = "Three-Point Percentage (%)"
+  ) +
+  theme(legend.position = "none")
+```
+
+Winning teams averaged a three-point percentage of 39.0%, compared to 33.2% for losing teams.
+
+The difference of 5.8 percentage points supports the expectation that more efficient three-point shooting is associated with winning.
+
+These findings suggest that shooting efficiency from both inside and outside the three-point line is relevant to understanding game outcomes.
+
+## Home-Court Advantage
+
+Home-court advantage is examined by comparing the proportion of games won by teams playing at home and teams playing away.
+
+```{r}
+#| label: fig-home-away
+#| fig-cap: "Winning percentage by game location."
+#| fig-width: 7
+#| fig-height: 4
+
+home_summary <- nba |>
+  group_by(home_away) |>
+  summarise(
+    win_rate = mean(win),
+    .groups = "drop"
+  )
+
+ggplot(
+  home_summary,
+  aes(x = home_away, y = win_rate, fill = home_away)
+) +
+  geom_col(width = 0.6) +
+  geom_text(
+    aes(
+      label = scales::percent(
+        win_rate,
+        accuracy = 0.1
+      )
+    ),
+    vjust = -0.5
+  ) +
+  scale_y_continuous(
+    labels = scales::percent,
+    limits = c(0, 1)
+  ) +
+  scale_fill_manual(
+    values = c("#C9082A", "#17408B")
+  ) +
+  scale_x_discrete(
+    labels = c("Away", "Home")
+  ) +
+  labs(
+    title = "Home vs. Away Winning Percentage",
+    x = "Game Location",
+    y = "Winning Percentage"
+  ) +
+  theme(legend.position = "none")
+```
+
+Home teams won approximately 55.6% of their games, while away teams won approximately 44.4%.
+
+This represents a difference of 11.2 percentage points and provides descriptive evidence of home-court advantage within the dataset.
+
+Possible explanations include familiarity with the arena, crowd support, and differences in travel requirements. However, these factors are not directly measured in the dataset.
+
+## Rebounds, Assists, and Turnovers
+
+Shooting efficiency is not the only aspect of basketball performance associated with winning.
+
+Rebounds help teams recover possession of the basketball, assists reflect successful offensive teamwork, and turnovers result in lost possessions.
+
+```{r}
+#| label: fig-team-performance
+#| fig-cap: "Rebounds, assists, and turnovers by game outcome."
+#| fig-width: 8
+#| fig-height: 4
+
+nba |>
+  select(
+    outcome,
+    rebounds,
+    assists,
+    turnovers
+  ) |>
+  pivot_longer(
+    cols = -outcome,
+    names_to = "statistic",
+    values_to = "value"
+  ) |>
+  mutate(
+    statistic = str_to_title(statistic)
+  ) |>
+  ggplot(
+    aes(x = outcome, y = value, fill = outcome)
+  ) +
+  geom_boxplot() +
+  facet_wrap(
+    ~ statistic,
+    scales = "free_y"
+  ) +
+  scale_fill_manual(
+    values = c("#C9082A", "#17408B")
+  ) +
+  labs(
+    title = "Team Performance by Game Outcome",
+    x = "Game Outcome",
+    y = "Statistic"
+  ) +
+  theme(legend.position = "none")
+```
+
+Winning teams averaged 45.6 rebounds per game, compared to 41.8 rebounds for losing teams.
+
+Winning teams also averaged 27.8 assists per game, compared to 24.6 assists for losing teams.
+
+Additionally, winning teams committed fewer turnovers, averaging 13.6 per game compared to 14.4 for losing teams.
+
+These findings support the expectation that possession management and offensive teamwork are associated with successful game outcomes.
+
+## Exploratory Data Analysis Summary
+
+```{r}
+#| label: tbl-performance
+#| tbl-cap: "Average performance statistics by game outcome."
+
+nba |>
+  group_by(outcome) |>
+  summarise(
+    Games = n(),
+    `FG (%)` = mean(fg_pct),
+    `3PT (%)` = mean(fg3_pct),
+    Rebounds = mean(rebounds),
+    Assists = mean(assists),
+    Turnovers = mean(turnovers)
+  ) |>
+  gt() |>
+  fmt_number(
+    columns = 3:7,
+    decimals = 1
+  )
+```
+
+Overall, the exploratory data analysis supports the expectations outlined in the original proposal.
+
+Winning teams demonstrated higher shooting efficiency, more rebounds, more assists, and fewer turnovers. Home teams also experienced a higher winning rate than away teams.
+
+However, these descriptive comparisons do not account for relationships between explanatory variables. Logistic regression is used to investigate these relationships further.
+
+# Statistical Modeling
+
+## Logistic Regression
+
+Logistic regression was selected because the response variable is binary, representing either a win or a loss.
+
+Unlike simple linear regression, logistic regression estimates the probability of a particular outcome based on a set of explanatory variables.
+
+The model includes field goal percentage, three-point percentage, rebounds, assists, turnovers, and game location.
+
+Because the performance statistics are recorded during completed games, the model is intended to explain game outcomes rather than forecast games before they begin.
+
+## Training and Testing Data
+
+The dataset is divided chronologically into training and testing datasets.
+
+Observations from the 2022-23 and 2023-24 seasons are used to train the model, while observations from the 2024-25 season are used to evaluate its performance.
+
+This approach allows the model to be evaluated on a later season that was not included during training.
+
+```{r}
+train_data <- nba |>
+  filter(season %in% c(2023, 2024))
+
+test_data <- nba |>
+  filter(season == 2025)
+
+dim(train_data)
+
+dim(test_data)
+```
+
+The training dataset contains 4,926 observations, while the testing dataset contains 2,468 observations.
+
+## Fit Logistic Regression Model
+
+The response variable is coded as 1 for a win and 0 for a loss.
+
+```{r}
+nba_model <- glm(
+  win ~ fg_pct + fg3_pct + rebounds +
+    assists + turnovers + home_away,
+  data = train_data,
+  family = binomial(link = "logit")
+)
+```
+
+## Model Coefficients and Odds Ratios
+
+Logistic regression coefficients are exponentiated to obtain odds ratios.
+
+An odds ratio greater than one indicates a positive association with the odds of winning, while an odds ratio below one indicates a negative association, holding the other explanatory variables constant.
+
+```{r}
+model_results <- tidy(
+  nba_model,
+  exponentiate = TRUE,
+  conf.int = TRUE
+)
+```
+
+```{r}
+#| label: tbl-regression
+#| tbl-cap: "Logistic regression odds ratios and confidence intervals."
+
+nba_model |>
+  tbl_regression(
+    exponentiate = TRUE,
+    label = list(
+      fg_pct ~ "Field Goal Percentage",
+      fg3_pct ~ "Three-Point Percentage",
+      rebounds ~ "Rebounds",
+      assists ~ "Assists",
+      turnovers ~ "Turnovers",
+      home_away ~ "Game Location"
+    )
+  ) |>
+  bold_labels() |>
+  as_gt()
+```
+
+## Odds Ratio Visualization
+
+The following visualization displays the estimated odds ratios and their conventional 95% confidence intervals.
+
+The vertical reference line represents an odds ratio of one.
+
+```{r}
+#| label: fig-odds-ratios
+#| fig-cap: "Estimated odds ratios for logistic regression."
+#| fig-width: 7
+#| fig-height: 4
+
+model_results |>
+  filter(term != "(Intercept)") |>
+  mutate(
+    term = recode(
+      term,
+      fg_pct = "Field Goal Percentage",
+      fg3_pct = "Three-Point Percentage",
+      rebounds = "Rebounds",
+      assists = "Assists",
+      turnovers = "Turnovers",
+      home_awayhome = "Home Game"
+    )
+  ) |>
+  ggplot(
+    aes(
+      x = estimate,
+      y = reorder(term, estimate)
+    )
+  ) +
+  geom_vline(
+    xintercept = 1,
+    linetype = "dashed",
+    color = "gray50"
+  ) +
+  geom_segment(
+    aes(
+      x = conf.low,
+      xend = conf.high,
+      yend = reorder(term, estimate)
+    ),
+    color = "#17408B"
+  ) +
+  geom_point(
+    size = 3,
+    color = "#17408B"
+  ) +
+  labs(
+    title = "Logistic Regression Odds Ratios",
+    x = "Odds Ratio",
+    y = NULL
+  )
+```
+
+# Model Evaluation
+
+The logistic regression model is evaluated using observations from the 2024-25 season that were not included in the training dataset.
+
+## Predicted Probabilities
+
+Predicted probabilities greater than or equal to 0.5 are classified as wins, while probabilities below 0.5 are classified as losses.
+
+```{r}
+test_data <- test_data |>
+  mutate(
+    predicted_probability = predict(
+      nba_model,
+      newdata = test_data,
+      type = "response"
+    ),
+    predicted_win = if_else(
+      predicted_probability >= 0.5,
+      1L,
+      0L
+    )
+  )
+```
+
+## Confusion Matrix
+
+A confusion matrix compares predicted game outcomes with actual game outcomes.
+
+```{r}
+confusion_matrix <- table(
+  Actual = factor(
+    test_data$win,
+    levels = c(0, 1)
+  ),
+  Predicted = factor(
+    test_data$predicted_win,
+    levels = c(0, 1)
+  )
+)
+
+confusion_matrix
+```
+
+## Confusion Matrix Visualization
+
+```{r}
+#| label: fig-confusion
+#| fig-cap: "Confusion matrix for the testing dataset."
+#| fig-width: 6
+#| fig-height: 4
+
+as.data.frame(confusion_matrix) |>
+  ggplot(
+    aes(
+      x = Predicted,
+      y = Actual,
+      fill = Freq
+    )
+  ) +
+  geom_tile(color = "white") +
+  geom_text(
+    aes(
+      label = Freq,
+      color = Freq > max(Freq) / 2
+    ),
+    size = 6
+  ) +
+  scale_color_manual(
+    values = c("black", "white"),
+    guide = "none"
+  ) +
+  scale_fill_gradient(
+    low = "white",
+    high = "#17408B"
+  ) +
+  scale_x_discrete(
+    labels = c("Loss", "Win")
+  ) +
+  scale_y_discrete(
+    labels = c("Loss", "Win")
+  ) +
+  labs(
+    title = "Logistic Regression Confusion Matrix",
+    x = "Predicted Outcome",
+    y = "Actual Outcome",
+    fill = "Count"
+  )
+```
+
+## Model Accuracy
+
+Accuracy measures the proportion of observations that were correctly classified by the model.
+
+The logistic regression model is compared against a baseline classifier that always predicts the most common outcome in the training dataset.
+
+```{r}
+accuracy <- mean(
+  test_data$predicted_win == test_data$win
+)
+
+baseline_class <- as.integer(
+  mean(train_data$win) >= 0.5
+)
+
+baseline_accuracy <- mean(
+  test_data$win == baseline_class
+)
+
+sensitivity <- sum(
+  test_data$predicted_win == 1 &
+  test_data$win == 1
+) / sum(test_data$win == 1)
+
+specificity <- sum(
+  test_data$predicted_win == 0 &
+  test_data$win == 0
+) / sum(test_data$win == 0)
+
+tibble(
+  Metric = c(
+    "Model Accuracy",
+    "Baseline Accuracy",
+    "Sensitivity",
+    "Specificity"
+  ),
+  Value = c(
+    accuracy,
+    baseline_accuracy,
+    sensitivity,
+    specificity
+  )
+) |>
+  gt() |>
+  fmt_percent(
+    columns = Value,
+    decimals = 2
+  )
+```
+
+The logistic regression model achieved a testing accuracy of `r scales::percent(accuracy, accuracy = 0.1)` compared to a baseline accuracy of `r scales::percent(baseline_accuracy, accuracy = 0.1)`.
+
+The sensitivity of the model was `r scales::percent(sensitivity, accuracy = 0.1)`, while its specificity was `r scales::percent(specificity, accuracy = 0.1)`.
+
+## Receiver Operating Characteristic Curve
+
+The receiver operating characteristic (ROC) curve evaluates the model's ability to distinguish between winning and losing teams across different classification thresholds.
+
+The area under the curve (AUC) provides an overall measure of the model's ability to distinguish between the two outcomes.
+
+An AUC of 0.5 represents random discrimination, while an AUC of 1.0 represents perfect discrimination.
+
+```{r}
+#| label: fig-roc
+#| fig-cap: "Receiver operating characteristic curve."
+#| fig-width: 6
+#| fig-height: 4
+
+roc_model <- roc(
+  test_data$win,
+  test_data$predicted_probability,
+  levels = c(0, 1),
+  direction = "<",
+  quiet = TRUE
+)
+
+ggroc(
+  roc_model,
+  legacy.axes = TRUE,
+  color = "#17408B",
+  linewidth = 1.2
+) +
+  geom_abline(
+    slope = 1,
+    intercept = 0,
+    linetype = "dashed"
+  ) +
+  labs(
+    title = "ROC Curve for Logistic Regression",
+    x = "False Positive Rate",
+    y = "True Positive Rate"
+  )
+```
+
+The area under the ROC curve was `r round(as.numeric(auc(roc_model)), 3)`.
+
+# Discussion
+
+The logistic regression model achieved a testing accuracy of 78.82%, outperforming the baseline accuracy of 50.00% by approximately 28.82 percentage points. The model correctly classified 1,939 of the 2,460 team-game observations in the testing dataset.
+
+The model also achieved an area under the ROC curve of 0.8711, indicating a good ability to distinguish between winning and losing teams using completed-game statistics.
+
+Field goal percentage, three-point percentage, rebounds, and home-court advantage were positively associated with the odds of winning.
+
+Holding the other explanatory variables constant, a one-percentage-point increase in field goal percentage was associated with approximately 34% higher odds of winning, with a conventional 95% confidence interval for the odds ratio of 1.31 to 1.37. Each additional rebound was associated with approximately 23% higher odds of winning.
+
+Teams playing at home had approximately 47% higher odds of winning compared to teams playing away, after accounting for the other explanatory variables.
+
+Turnovers were negatively associated with winning. Each additional turnover was associated with approximately 12.7% lower odds of winning.
+
+An unexpected finding was the negative coefficient for assists. Although winning teams averaged more assists than losing teams, each additional assist was associated with approximately 2.1% lower odds of winning after accounting for the other explanatory variables.
+
+One possible explanation is the relationship between assists and shooting efficiency. However, additional analysis would be necessary to determine why this relationship occurs. This finding demonstrates the importance of examining multiple explanatory variables rather than relying exclusively on descriptive comparisons.
+
+Overall, the results largely support the expectations outlined in the original proposal. Shooting efficiency, rebounding, possession management, and home-court advantage appear to be important factors associated with NBA team performance.
+
+These findings represent statistical associations rather than causal relationships. Conventional confidence intervals and significance tests should also be interpreted cautiously because observations from opposing teams and repeated observations of the same teams are not independent.
+
+# Recommendations
+
+Based on the exploratory findings, NBA teams should consider emphasizing shooting efficiency, offensive teamwork, rebounding, and possession management when evaluating team performance.
+
+Coaches and analysts could use these statistics to identify areas of improvement and evaluate team performance following individual games.
+
+However, the results should not be interpreted as evidence that changing a single statistic will necessarily cause a team to win. Additional factors, including opponent quality and player availability, may influence game outcomes.
+
+# Limitations
+
+Although this project provides useful insights into NBA team performance, several limitations should be considered.
+
+First, the explanatory variables are recorded during completed basketball games. Therefore, the model is not designed to predict the outcome of a game before it begins.
+
+Second, the dataset does not account for individual player performance, injuries, opponent strength, coaching decisions, or scheduling differences.
+
+Third, field goal percentage and three-point percentage are related measures of shooting efficiency. Relationships between explanatory variables may complicate the interpretation of individual regression coefficients.
+
+Fourth, observations from opposing teams within the same game are not independent. Teams also appear repeatedly throughout each season. These dependencies may affect the reliability of conventional confidence intervals and significance tests.
+
+Finally, the analysis is limited to three NBA seasons. Changes in playing styles and team strategies may affect how well the findings generalize to other seasons.
+
+# Ethics and Data Privacy
+
+This project uses publicly accessible team-level basketball statistics.
+
+The analysis does not require private medical information, personal contact information, or other sensitive personal data.
+
+Only variables relevant to the research question are retained in the cleaned dataset.
+
+The results are intended for educational and analytical purposes rather than making guaranteed predictions about future sporting events.
+
+Public accessibility does not necessarily establish permission to redistribute the original dataset. The original and cleaned CSV files are therefore stored locally and excluded from the GitHub repository.
+
+# Future Work
+
+Future research could expand this analysis by incorporating additional NBA seasons and more advanced basketball statistics.
+
+Potential explanatory variables include:
+
+- Offensive and defensive ratings.
+- Effective field goal percentage.
+- True shooting percentage.
+- Opponent strength.
+- Rest days and travel schedules.
+- Previous game performance.
+- Player availability.
+
+Additional machine learning methods, such as decision trees and random forests, could also be evaluated and compared against logistic regression.
+
+A future project could investigate pregame prediction using only information available before a game begins.
+
+# Conclusion
+
+The purpose of this project was to investigate the relationship between NBA team performance and winning basketball games.
+
+Using 7,394 team-game observations across three NBA seasons, the exploratory analysis identified differences in shooting efficiency, rebounds, assists, turnovers, and game location between winning and losing teams.
+
+Logistic regression was used to investigate these relationships while accounting for multiple explanatory variables.
+
+The model achieved a testing accuracy of `r scales::percent(accuracy, accuracy = 0.1)` and an area under the ROC curve of `r round(as.numeric(auc(roc_model)), 3)`.
+
+Overall, the project demonstrates how traditional basketball statistics and statistical modeling can be used to better understand NBA team performance.
+
+Although the results do not establish causal relationships, they provide a foundation for additional basketball analytics research.
+
+# Artificial Intelligence Disclosure
+
+ChatGPT was used during the development of this project to assist with brainstorming, troubleshooting, Quarto document organization, visualization development, and drafting written explanations.
+
+The numerical findings were obtained from the R analysis rather than generated by artificial intelligence.
+
+# References
+
+- SportsDataverse. *hoopR: The SportsDataverse's R Package for Basketball Data.* https://hoopr.sportsdataverse.org/
+
+- SportsDataverse. *hoopR Source Code and Documentation.* https://github.com/sportsdataverse/hoopR
+
+- R Core Team. *R: A Language and Environment for Statistical Computing.* https://www.r-project.org/
+
+- Quarto. *Quarto Documentation.* https://quarto.org/
+
+- gtsummary. *Presentation-Ready Data Summary and Analytic Result Tables.* https://www.danieldsjoberg.com/gtsummary/
