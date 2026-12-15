@@ -9,6 +9,8 @@
 
 This project investigates which traditional basketball statistics are associated with winning NBA games using data from the 2022-23, 2023-24, and 2024-25 regular seasons.
 
+The final project differs slightly from the original proposal in that data was downloaded through the hoopR R package rather than scraped directly from NBA.com, and the results are presented through a Quarto website rather than a traditional slide presentation.
+
 ## Research Question
 
 How are shooting efficiency, rebounds, assists, turnovers, and home-court advantage associated with an NBA team's likelihood of winning?
