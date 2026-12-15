@@ -75,10 +75,17 @@ To reproduce the analysis:
 4. Render report.qmd to reproduce the analysis.
 5. Render the Quarto website.
 
-## Data Sources
+## Data Source and Reuse Permissions
 
-- [hoopR](https://hoopr.sportsdataverse.org/)
-- [SportsDataverse NBA Data](https://github.com/sportsdataverse/hoopR-nba-data)
+The data used in this project were downloaded through the open-source R package hoopR, which is licensed under the MIT license. The NBA team box score data are provided by SportsDataverse and originally sourced from ESPN. SportsDataverse publishes its data under the Creative Commons Attribution 4.0 (CC BY 4.0) license, although this does not necessarily extend to all rights held by the original data providers.
+
+This project was conducted for educational purposes. The raw and cleaned datasets are excluded from the public GitHub repository, which instead contains the analysis, visualizations, statistical findings, and reproducible R code.
+
+Source documentation:
+
+hoopR Documentation
+SportsDataverse NBA Data and Licensing
+CC BY 4.0 License
 
 ## AI Disclosure
 
