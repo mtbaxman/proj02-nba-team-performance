@@ -340,7 +340,7 @@ $ opp_sc_ppp                        &lt;dbl&gt; 1.0000000, 1.3571429, 0.8181818,
 </section>
 <section id="initial-data-exploration" class="level1">
 <h1>Initial Data Exploration</h1>
-<p>The original dataset contains 7,930 observations and 86 variables.</p>
+<p>The original data set contains 7,930 observations and 86 variables.</p>
 <p>The dimensions and distribution of observations are examined before cleaning the data.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(nba_raw)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -429,7 +429,7 @@ $ opp_sc_ppp                        &lt;dbl&gt; 1.0000000, 1.3571429, 0.8181818,
 </div>
 <p>During data validation, I discovered that filtering by season type alone did not completely exclude games outside the official NBA regular season.</p>
 <p>The data set included All-Star games and the 2023 and 2024 NBA Cup championship games. These games were excluded because they did not count towards official regular-season standings.</p>
-<p>This additional cleaning step ensures that the analysis focuses on the 30 NBA franchises and their official regular-season performace.</p>
+<p>This additional cleaning step ensures that the analysis focuses on the 30 NBA franchises and their official regular-season performance.</p>
 </section>
 <section id="missing-values" class="level1">
 <h1>Missing Values</h1>
@@ -493,7 +493,7 @@ $ win       &lt;int&gt; 0, 1, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 0,
 </section>
 <section id="data-validation" class="level1">
 <h1>Data Validation</h1>
-<p>The cleaned data set contains 7,394 observations and 14 variables, with no remaining missing values.</p>
+<p>The cleaned data set contains 7,380 observations and 14 variables, with no remaining missing values.</p>
 <section id="observations-by-season" class="level2">
 <h2 class="anchored" data-anchor-id="observations-by-season">Observations by Season</h2>
 <div class="cell">
@@ -522,7 +522,7 @@ $ win       &lt;int&gt; 0, 1, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 0,
 2 Win      3690</code></pre>
 </div>
 </div>
-<p>The data set contains 3,697 winning observations and 3,697 losing observations.</p>
+<p>The data set contains 3,690 winning observations and 3,690 losing observations.</p>
 </section>
 <section id="observations-by-game-location" class="level2">
 <h2 class="anchored" data-anchor-id="observations-by-game-location">Observations by Game Location</h2>
@@ -666,8 +666,9 @@ $ win       &lt;int&gt; 0, 1, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 0,
 </section>
 <section id="data-management-summary" class="level1">
 <h1>Data Management Summary</h1>
-<p>The original data set contained 7,930 observations and 86 variables. After filtering and cleaning, the final data set contains 7,394 observations and 14 variables.</p>
-<p>A total of 536 observations were excluded during the preparation process.</p>
+<p>The original data set contained 7,930 observations and 86 variables. After filtering and cleaning, the final data set contains 7,380 observations and 14 variables.</p>
+<p>A total of 550 observations were excluded during the preparation process.</p>
+<p>The cleaned data set represents 3,690 regular-season NBA games across three seasons, with 2,460 team-game observations per season.</p>
 <p>The cleaned data set contains no remaining missing values and is ready for exploratory data analysis and statistical modeling.</p>
 <p>The original and cleaned data sets are stored locally in the data directory, which is excluded from GitHub version control.</p>
 </section>

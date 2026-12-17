@@ -54,7 +54,7 @@ glimpse(nba_raw)
 
 # Initial Data Exploration
 
-The original dataset contains 7,930 observations and 86 variables.
+The original data set contains 7,930 observations and 86 variables.
 
 The dimensions and distribution of observations are examined before cleaning the data.
 
@@ -129,7 +129,7 @@ During data validation, I discovered that filtering by season type alone did not
 
 The data set included All-Star games and the 2023 and 2024 NBA Cup championship games. These games were excluded because they did not count towards official regular-season standings.
 
-This additional cleaning step ensures that the analysis focuses on the 30 NBA franchises and their official regular-season performace.
+This additional cleaning step ensures that the analysis focuses on the 30 NBA franchises and their official regular-season performance.
 
 # Missing Values
 
@@ -166,7 +166,7 @@ glimpse(nba_clean)
 
 # Data Validation
 
-The cleaned data set contains 7,394 observations and 14 variables, with no remaining missing values.
+The cleaned data set contains 7,380 observations and 14 variables, with no remaining missing values.
 
 ## Observations by Season
 
@@ -182,7 +182,7 @@ nba_clean |>
   count(outcome)
 ```
 
-The data set contains 3,697 winning observations and 3,697 losing observations.
+The data set contains 3,690 winning observations and 3,690 losing observations.
 
 ## Observations by Game Location
 
@@ -245,9 +245,11 @@ write_csv(
 
 # Data Management Summary
 
-The original data set contained 7,930 observations and 86 variables. After filtering and cleaning, the final data set contains 7,394 observations and 14 variables.
+The original data set contained 7,930 observations and 86 variables. After filtering and cleaning, the final data set contains 7,380 observations and 14 variables.
 
-A total of 536 observations were excluded during the preparation process.
+A total of 550 observations were excluded during the preparation process.
+
+The cleaned data set represents 3,690 regular-season NBA games across three seasons, with 2,460 team-game observations per season.
 
 The cleaned data set contains no remaining missing values and is ready for exploratory data analysis and statistical modeling.
 

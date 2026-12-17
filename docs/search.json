@@ -179,7 +179,7 @@
     "href": "data_management.html#observations-by-game-outcome",
     "title": "NBA Team Performance - Data Management",
     "section": "Observations by Game Outcome",
-    "text": "Observations by Game Outcome\n\nnba_clean |&gt;\n  count(outcome)\n\n# A tibble: 2 × 2\n  outcome     n\n  &lt;fct&gt;   &lt;int&gt;\n1 Loss     3690\n2 Win      3690\n\n\nThe data set contains 3,697 winning observations and 3,697 losing observations."
+    "text": "Observations by Game Outcome\n\nnba_clean |&gt;\n  count(outcome)\n\n# A tibble: 2 × 2\n  outcome     n\n  &lt;fct&gt;   &lt;int&gt;\n1 Loss     3690\n2 Win      3690\n\n\nThe data set contains 3,690 winning observations and 3,690 losing observations."
   },
   {
     "objectID": "data_management.html#observations-by-game-location",
