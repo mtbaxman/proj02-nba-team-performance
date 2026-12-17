@@ -11,6 +11,7 @@ format:
   pdf:
     echo: false
     geometry: margin=1in
+    fig-pos: "H"
 execute:
   warning: false
   message: false
@@ -77,9 +78,9 @@ The data preparation process involved:
 - Creating a binary response variable for logistic regression.
 - Arranging observations chronologically.
 
-The final cleaned dataset contains 7,394 observations and 14 variables, with no remaining missing values.
+The final cleaned dataset contains 7,380 observations and 14 variables, with no remaining missing values.
 
-Of these observations, 3,697 represent winning teams and 3,697 represent losing teams.
+Of these observations, 3,690 represent winning teams and 3,690 represent losing teams.
 
 Additional details about the cleaning process are provided in the accompanying data management document.
 
@@ -410,7 +411,7 @@ dim(train_data)
 dim(test_data)
 ```
 
-The training dataset contains 4,926 observations, while the testing dataset contains 2,468 observations.
+The training data set contains 4,920 observations, while the testing data set contains 2,460 observations.
 
 ## Fit Logistic Regression Model
 
@@ -777,7 +778,7 @@ A future project could investigate pregame prediction using only information ava
 
 The purpose of this project was to investigate the relationship between NBA team performance and winning basketball games.
 
-Using 7,394 team-game observations across three NBA seasons, the exploratory analysis identified differences in shooting efficiency, rebounds, assists, turnovers, and game location between winning and losing teams.
+Using 7,380 team-game observations across three NBA seasons, the exploratory analysis identified differences in shooting efficiency, rebounds, assists, turnovers, and game location between winning and losing teams.
 
 Logistic regression was used to investigate these relationships while accounting for multiple explanatory variables.
 

@@ -88,7 +88,7 @@
     "href": "report.html#training-and-testing-data",
     "title": "What Makes an NBA Team Win?",
     "section": "Training and Testing Data",
-    "text": "Training and Testing Data\nThe dataset is divided chronologically into training and testing datasets.\nObservations from the 2022-23 and 2023-24 seasons are used to train the model, while observations from the 2024-25 season are used to evaluate its performance.\nThis approach allows the model to be evaluated on a later season that was not included during training.\n\n\nCode\ntrain_data &lt;- nba |&gt;\n  filter(season %in% c(2023, 2024))\n\ntest_data &lt;- nba |&gt;\n  filter(season == 2025)\n\ndim(train_data)\n\n\n[1] 4920   14\n\n\nCode\ndim(test_data)\n\n\n[1] 2460   14\n\n\nThe training dataset contains 4,926 observations, while the testing dataset contains 2,468 observations."
+    "text": "Training and Testing Data\nThe dataset is divided chronologically into training and testing datasets.\nObservations from the 2022-23 and 2023-24 seasons are used to train the model, while observations from the 2024-25 season are used to evaluate its performance.\nThis approach allows the model to be evaluated on a later season that was not included during training.\n\n\nCode\ntrain_data &lt;- nba |&gt;\n  filter(season %in% c(2023, 2024))\n\ntest_data &lt;- nba |&gt;\n  filter(season == 2025)\n\ndim(train_data)\n\n\n[1] 4920   14\n\n\nCode\ndim(test_data)\n\n\n[1] 2460   14\n\n\nThe training data set contains 4,920 observations, while the testing data set contains 2,460 observations."
   },
   {
     "objectID": "report.html#fit-logistic-regression-model",

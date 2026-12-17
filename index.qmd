@@ -17,7 +17,7 @@ Is an NBA team's game outcome associated with its field goal percentage, three-p
 
 # Dataset Overview
 
-- 7,394 team-game observations
+- 7,380 team-game observations
 - 14 cleaned variables
 - Three NBA seasons (2022-23 through 2024-25)
 - Zero remaining missing values
