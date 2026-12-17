@@ -55,9 +55,10 @@ The model uses completed-game statistics and should not be interpreted as a preg
 ## Project Deliverables
 
 - [Project Website](https://mtbaxman.github.io/proj02-nba-team-performance/)
-- [Research Report Source](report.qmd)
 - [Research Report PDF](docs/report.pdf)
-- [Data Management](data_management.qmd)
+- [Research Report Source](report.qmd)
+- [Data Management PDF](docs/data_management.pdf)
+- [Data Management Source](data_management.qmd)
 
 ## Reproducibility
 
@@ -85,9 +86,9 @@ This project was conducted for educational purposes. The raw and cleaned dataset
 
 Source documentation:
 
-hoopR Documentation
-SportsDataverse NBA Data and Licensing
-CC BY 4.0 License
+- [hoopR Documentation](https://hoopr.sportsdataverse.org/)
+- [SportsDataverse NBA Data and Licensing](https://github.com/sportsdataverse/hoopR-nba-data)
+- [CC BY 4.0 License](https://creativecommons.org/licenses/by/4.0/)
 
 ## AI Disclosure
 
@@ -97,7 +98,7 @@ ChatGPT was used to assist with project organization, troubleshooting, and inter
 
 ## Original Project Proposal
 
-# Project 02 Proposal: <your project title>
+# Project 02 Proposal: NBA Team Performance Analysis
 
 **Team members:** Matthew Baxman
 
