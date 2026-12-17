@@ -654,7 +654,7 @@ tibble(
   )
 ```
 
-The logistic regression model achieved a testing accuracy of `r scales::percent(accuracy, accuracy = 0.1)` compared to a baseline accuracy of `r scales::percent(baseline_accuracy, accuracy = 0.1)`.
+The logistic regression model achieved a testing accuracy of `r scales::percent(accuracy, accuracy = 0.1)` compared to a baseline accuracy of `r scales::percent(baseline_accuracy, accuracy = 0.1)`. 
 
 The sensitivity of the model was `r scales::percent(sensitivity, accuracy = 0.1)`, while its specificity was `r scales::percent(specificity, accuracy = 0.1)`.
 
@@ -662,7 +662,7 @@ The sensitivity of the model was `r scales::percent(sensitivity, accuracy = 0.1)
 
 The receiver operating characteristic (ROC) curve evaluates the model's ability to distinguish between winning and losing teams across different classification thresholds.
 
-The area under the curve (AUC) provides an overall measure of the model's ability to distinguish between the two outcomes.
+The area under the curve (AUC) provides an overall measure of the model's ability to distinguish between the two outcomes. 
 
 An AUC of 0.5 represents random discrimination, while an AUC of 1.0 represents perfect discrimination.
 
@@ -796,12 +796,12 @@ The numerical findings were obtained from the R analysis rather than generated b
 
 # References
 
-- SportsDataverse. *hoopR: The SportsDataverse's R Package for Basketball Data.* https://hoopr.sportsdataverse.org/
+- SportsDataverse. [hoopR: The SportsDataverse's R Package for Basketball Data](https://hoopr.sportsdataverse.org/).
 
-- SportsDataverse. *hoopR Source Code and Documentation.* https://github.com/sportsdataverse/hoopR
+- SportsDataverse. [hoopR Source Code and Documentation](https://github.com/sportsdataverse/hoopR).
 
-- R Core Team. *R: A Language and Environment for Statistical Computing.* https://www.r-project.org/
+- R Core Team. [R: A Language and Environment for Statistical Computing](https://www.r-project.org/).
 
-- Quarto. *Quarto Documentation.* https://quarto.org/
+- Quarto. [Quarto Documentation](https://quarto.org/).
 
-- gtsummary. *Presentation-Ready Data Summary and Analytic Result Tables.* https://www.danieldsjoberg.com/gtsummary/
+- gtsummary. [Presentation-Ready Data Summary and Analytic Result Tables](https://www.danieldsjoberg.com/gtsummary/).
